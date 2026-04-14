@@ -1,4 +1,0 @@
-# file: /Users/sujeeiku/Development/eKYC_Flask_API/src/kyc_api/application/dto/responses.py
-# hypothesis_version: 6.151.4
-
-[0.0, 'AADHAAR_BACK', 'AADHAAR_FRONT', 'DOB', 'E999', 'Error', 'India', 'PAN', 'Success', 'aadhaarNumber', 'address', 'careOf', 'components', 'confidence', 'country', 'details', 'district', 'errorCode', 'face1Detected', 'face2Detected', 'fatherName', 'gender', 'holderType', 'house', 'idType', 'isMatch', 'isValid', 'issueDate', 'landmark', 'locality', 'masked', 'message', 'name', 'panNumber', 'photo', 'pincode', 'postOffice', 'similarity', 'similarityPercentage', 'source', 'state', 'status', 'street', 'subDistrict', 'text', 'validated', 'vid', 'vtc']

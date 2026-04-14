@@ -1,4 +1,0 @@
-# file: /Users/sujeeiku/Development/eKYC_Flask_API/src/kyc_api/infrastructure/logging/structured_logger.py
-# hypothesis_version: 6.151.4
-
-['%Y-%m-%d %H:%M:%S.%f', 'client_id', 'correlation_id', 'extra', 'json', 'logcat', 'request_id', 'span_id', 'text', 'trace_id']

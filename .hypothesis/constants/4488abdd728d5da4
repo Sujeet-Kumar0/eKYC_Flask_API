@@ -1,4 +1,0 @@
-# file: /Users/sujeeiku/Development/eKYC_Flask_API/src/kyc_api/infrastructure/config/secrets_manager.py
-# hypothesis_version: 6.151.4
-
-['***', '.*api[_-]?key.*', '.*auth.*', '.*credential.*', '.*key.*', '.*password.*', '.*private.*', '.*secret.*', '.*token.*', 'SecretString', 'SecretsManager', 'ap-south-1', 'secretsmanager', '{}']

@@ -1,4 +1,0 @@
-# file: /Users/sujeeiku/Library/Application Support/JetBrains/IntelliJIdea2025.2/plugins/python/helpers-pro/pydevd_asyncio/pydevd_nest_asyncio.py
-# hypothesis_version: 6.151.4
-
-[86400, 'Task-%s', '_is_internal', '_pydevd_nest_patched', 'call_at', 'call_soon', 'get_asyncgen_hooks', 'nt', 'tornado', 'when cannot be None']

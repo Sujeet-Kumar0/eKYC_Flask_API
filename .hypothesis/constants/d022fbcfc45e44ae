@@ -1,4 +1,0 @@
-# file: /Users/sujeeiku/Library/Application Support/JetBrains/IntelliJIdea2025.2/plugins/python-ce/helpers/pydev/_pydevd_bundle/pydevd_tables.py
-# hypothesis_version: 6.151.4
-
-['DF_DESCRIBE', 'DF_INFO', 'DataFrame', 'IMAGE_CHUNK_LOAD', 'PIL.Image.Image', 'SLICE', 'SLICE_CSV', 'Series', 'VISUALIZATION_DATA', 'builtins.dict', 'data', 'numpy.ndarray', 'numpy.rec.recarray', 'polars', 'torch.Tensor', '{}.{}']

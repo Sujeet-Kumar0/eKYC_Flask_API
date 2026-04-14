@@ -1,4 +1,0 @@
-# file: /Users/sujeeiku/Development/eKYC_Flask_API/src/kyc_api/infrastructure/memory/memory_tracker.py
-# hypothesis_version: 6.151.4
-
-[10.0, 1000, 1024, 'MemoryTracker', 'after', 'before', 'delta_gpu_mb', 'delta_rss_mb', 'duration_ms', 'gpu_mb', 'heap_mb', 'memory', 'memory_delta', 'memory_snapshot', 'operation', 'request_id', 'request_memory_start', 'rss_mb', 'vms_mb']

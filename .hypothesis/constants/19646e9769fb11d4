@@ -1,4 +1,0 @@
-# file: /Users/sujeeiku/Development/eKYC_Flask_API/src/kyc_api/infrastructure/memory/resource_cleanup.py
-# hypothesis_version: 6.151.4
-
-['CUDA cache cleared', 'InferenceResources', 'T', 'cpu', 'input', 'model_name']

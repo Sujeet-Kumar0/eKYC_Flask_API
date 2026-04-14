@@ -1,4 +1,0 @@
-# file: /Users/sujeeiku/Development/eKYC_Flask_API/src/kyc_api/application/utils/image_loader.py
-# hypothesis_version: 6.151.4
-
-[401, 403, 404, ',', 'ImageInput', 'base64', 'data:', 'file', 'rb', 'url']

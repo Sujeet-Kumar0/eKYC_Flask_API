@@ -1,4 +1,0 @@
-# file: /Users/sujeeiku/Library/Application Support/JetBrains/IntelliJIdea2025.2/plugins/python-ce/helpers/coverage_runner/run_coverage.py
-# hypothesis_version: 6.151.4
-
-['--ignore-errors', '--rcfile', '-m', '-o', '.coverage', '.syspath.txt', '.xml', '/.coveragerc', 'COVERAGE_FILE', 'Loading rcfile: %s\n', 'PYCHARM_RUN_COVERAGE', 'pycharm-coverage', 'w', 'xml']

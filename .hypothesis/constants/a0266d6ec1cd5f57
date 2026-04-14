@@ -1,4 +1,0 @@
-# file: /Users/sujeeiku/Development/eKYC_Flask_API/src/kyc_api/domain/value_objects/address.py
-# hypothesis_version: 6.151.4
-
-[', ', 'Address', 'India', '^[1-9][0-9]{5}$', 'care_of', 'co', 'country', 'dist', 'district', 'house', 'landmark', 'lm', 'loc', 'locality', 'pincode', 'po', 'post_office', 'state', 'street', 'sub_district', 'subdist', 'value', 'vtc']

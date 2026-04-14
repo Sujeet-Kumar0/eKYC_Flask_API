@@ -13,3 +13,6 @@ imshow.png
 /virtualenv/
 /.aws/
 Cloud-vision-api-SA.json
+.hypothesis/
+.kiro/
+.run/

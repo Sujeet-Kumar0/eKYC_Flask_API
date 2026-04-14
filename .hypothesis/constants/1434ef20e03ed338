@@ -1,4 +1,0 @@
-# file: /Users/sujeeiku/Development/eKYC_Flask_API/src/kyc_api/infrastructure/security/input_sanitizer.py
-# hypothesis_version: 6.151.4
-
-[b'BM', b'GIF87a', b'GIF89a', b'RIFF', b'WEBP', b'\x89PNG\r\n\x1a\n', b'\xff\xd8\xff', 1024, 10000, '"', '%252e%252e', '%2e%2e[/\\\\]', '&', '&#x27;', '&amp;', '&gt;', '&lt;', '&quot;', "'", "'\\s*(OR|AND)\\s+'", ',', '0.0.0.0', '127.0.0.1', '::1', '<', '<embed[^>]*>', '<iframe[^>]*>', '<object[^>]*>', '>', 'Empty URL', 'Empty image data', 'Invalid URL format', 'XSS pattern detected', '\\.\\.%00', '\\.\\./', '\\.\\.\\\\', '^10\\.', '^169\\.254\\.', '^192\\.168\\.', '^fc00:', '^fe80:', 'bmp', 'data:', 'expression\\s*\\(', 'gif', 'hostname', 'http', 'https', 'javascript\\s*:', 'jpeg', 'localhost', 'on\\w+\\s*=', 'pattern', 'png', 'value_preview', 'webp']
