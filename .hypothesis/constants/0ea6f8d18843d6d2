@@ -1,0 +1,4 @@
+# file: /Users/sujeeiku/Development/eKYC_Flask_API/src/kyc_api/infrastructure/config/settings.py
+# hypothesis_version: 6.151.4
+
+[100, 1024, 4096, 5000, ',', '.env', '.write_test', '/tmp', '0.0.0.0', 'CRITICAL', 'DEBUG', 'ERROR', 'INFO', 'Log output format', 'Logging level', 'Memory limit in MB', 'Server host', 'Server port', 'Settings', 'Threads per worker', 'WARNING', 'aadhaar_back_weights', 'after', 'ap-south-1', 'development', 'environment', 'ignore', 'json', 'kyc-api', 'log_format', 'log_level', 'logs', 'pan_weights', 'production', 'segmentation_weights', 'staging', 'text', 'utf-8', 'weights/best.pt', 'weights/best2.pt', 'weights/best3.pt']

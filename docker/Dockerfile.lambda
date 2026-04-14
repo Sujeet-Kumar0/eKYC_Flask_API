@@ -1,0 +1,64 @@
+# =============================================================================
+# KYC-API Lambda Dockerfile - Optimized for AWS Lambda Container
+# =============================================================================
+# Based on AWS Lambda Python base image for optimal cold start performance
+# =============================================================================
+
+FROM public.ecr.aws/lambda/python:3.11 AS builder
+
+# Install build dependencies
+RUN dnf install -y \
+    gcc \
+    gcc-c++ \
+    cmake \
+    make \
+    git \
+    && dnf clean all
+
+# Install Poetry
+ENV POETRY_HOME=/opt/poetry
+ENV POETRY_VERSION=1.8.0
+RUN pip install --no-cache-dir poetry==$POETRY_VERSION
+
+# Set working directory
+WORKDIR /build
+
+# Copy dependency files
+COPY pyproject.toml poetry.lock* ./
+
+# Configure Poetry
+RUN poetry config virtualenvs.create false
+
+# Export requirements (Lambda base image uses pip)
+RUN poetry export -f requirements.txt --only main --without-hashes -o requirements.txt
+
+# Install dependencies to Lambda task root
+RUN pip install --no-cache-dir -r requirements.txt -t ${LAMBDA_TASK_ROOT}
+
+# -----------------------------------------------------------------------------
+# Runtime Stage
+# -----------------------------------------------------------------------------
+FROM public.ecr.aws/lambda/python:3.11
+
+# Install runtime dependencies
+RUN dnf install -y \
+    libgomp \
+    mesa-libGL \
+    && dnf clean all
+
+# Copy installed packages from builder
+COPY --from=builder ${LAMBDA_TASK_ROOT} ${LAMBDA_TASK_ROOT}
+
+# Copy application code
+COPY src/kyc_api ${LAMBDA_TASK_ROOT}/kyc_api
+
+# Set Python path
+ENV PYTHONPATH=${LAMBDA_TASK_ROOT}
+
+# Set environment variables
+ENV ENVIRONMENT=production \
+    LOG_LEVEL=INFO \
+    PYTHONUNBUFFERED=1
+
+# Set the Lambda handler
+CMD ["kyc_api.app.lambda_handler.handler.handler"]

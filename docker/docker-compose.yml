@@ -1,0 +1,79 @@
+version: "3.9"
+
+services:
+  kyc-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: kyc-api:latest
+    container_name: kyc-api
+    restart: unless-stopped
+    ports:
+      - "${PORT:-5000}:5000"
+    environment:
+      # Application
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - DEBUG=${DEBUG:-false}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      
+      # Server
+      - HOST=0.0.0.0
+      - PORT=5000
+      - WORKERS=${WORKERS:-2}
+      - THREADS=${THREADS:-6}
+      - REQUEST_TIMEOUT=${REQUEST_TIMEOUT:-60}
+      
+      # AWS Configuration
+      - AWS_REGION=${AWS_REGION:-ap-south-1}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
+      
+      # GCP Configuration
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/secrets/gcp-credentials.json
+      
+      # Security
+      - RATE_LIMIT_RPM=${RATE_LIMIT_RPM:-60}
+      - MAX_IMAGE_SIZE_MB=${MAX_IMAGE_SIZE_MB:-10}
+      - MAX_REQUEST_SIZE_MB=${MAX_REQUEST_SIZE_MB:-15}
+      - ENABLE_CORS=${ENABLE_CORS:-false}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-}
+      
+      # Resource Limits
+      - MAX_CONCURRENT_REQUESTS=${MAX_CONCURRENT_REQUESTS:-100}
+      - MEMORY_LIMIT_MB=${MEMORY_LIMIT_MB:-4096}
+    volumes:
+      # Model weights (read-only)
+      - ${WEIGHTS_PATH:-./weights}:/app/weights:ro
+      # GCP credentials (read-only)
+      - ${GCP_CREDENTIALS_PATH:-./secrets}:/app/secrets:ro
+      # Logs (read-write)
+      - kyc-logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "${CPU_LIMIT:-4}"
+          memory: ${MEMORY_LIMIT:-4G}
+        reservations:
+          cpus: "${CPU_RESERVATION:-1}"
+          memory: ${MEMORY_RESERVATION:-2G}
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "5"
+    networks:
+      - kyc-network
+
+volumes:
+  kyc-logs:
+    driver: local
+
+networks:
+  kyc-network:
+    driver: bridge

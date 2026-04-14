@@ -1,186 +1,214 @@
-# KYC-Api
+# KYC-API
 
-## Getting started
+AI/ML-powered REST API for Know Your Customer (KYC) verification, providing OCR extraction and face matching services for Indian identity documents.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Features
 
-Already a pro? Just edit this README.md and make it your own. Want to make it
-easy? [Use the template at the bottom](#editing-this-readme)!
+- **Aadhaar Card OCR**
+  - Front side extraction: Name, Gender, Date of Birth, Aadhaar Number, VID, Issue Date, Photo
+  - Back side extraction: Address, Aadhaar Number
+  - Aadhaar number masking for privacy compliance
 
-## Architecture of the API
+- **PAN Card OCR**
+  - Extract: PAN Number, Name, Father's Name, Date of Birth
 
-It Just Uses MVC Architecture Try googling it
+- **Face Matching**
+  - Compare faces between two images
+  - Support for both DeepFace and AWS Rekognition backends
+  - Configurable matching parameters
 
-## Integrate with your tools
+## Tech Stack
 
-It also includes docker.
+- **Runtime**: Python 3.11+
+- **Framework**: Flask 3.x with async support
+- **Build System**: Poetry for dependency management
+- **ML Models**: 
+  - YOLO (Ultralytics) for document field detection
+  - DeepFace for face matching
+  - MediaPipe for face detection
+- **OCR**: Google Cloud Vision API
+- **Cloud Services**: 
+  - Google Cloud Vision for text extraction
+  - AWS Rekognition for face matching (optional)
+- **Server**: Gunicorn (production)
+- **Deployment**: Docker, AWS Lambda (CDK)
 
-- [x] [Set up project integrations](https://gitlab.com/sujeet.k1/flask-api/-/settings/integrations)
+## Quick Start
 
-## Test and Deploy
+### Prerequisites
 
-Use the built-in continuous integration in GitLab.
+- Python 3.11 or higher
+- Poetry 1.8+
+- Docker (optional)
+- Google Cloud credentials (for Vision API)
+- AWS credentials (optional, for Rekognition)
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### Local Development
 
-***
+```bash
+# Clone the repository
+git clone <repository-url>
+cd kyc-api
 
-# Editing this README
+# Install dependencies with Poetry
+poetry install
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to
-structure it however you want - this is just a starting point!). Thank you
-to [makeareadme.com](https://www.makeareadme.com/) for this template.
+# Run development server
+poetry run flask run --reload
 
-## Suggestions for a good README
+# Run tests
+poetry run pytest
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are
-suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long
-is better than too short. If you think your README is too long, consider utilizing another form of documentation rather
-than cutting out information.
-
-## Name
-
-Choose a self-explaining name for your project.
-
-## Description
-
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be
-unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your
-project, this is a good place to list differentiating factors.
-
-## Badges
-
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the
-project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Installation
-
-Developed using python 3.10
-
-Install using pip
-
-```commandline
-pip install -r requirements.txt
+# Run linting
+poetry run ruff check src/ tests/
+poetry run black --check src/ tests/
 ```
 
-Additional Docker configuration is available.
+### Docker Deployment
 
-```docker
-docker build -f Dockerfile .
+```bash
+# Build and run with docker-compose
+cd docker
+docker-compose up --build
+
+# Or build manually
+docker build -t kyc-api -f docker/Dockerfile .
+docker run -p 5000:5000 kyc-api
 ```
 
-## Error Codes
+### AWS Lambda Deployment
 
-IPPC -> Image Pre-Processor crash
-
-FCC -> Filter Code Crash
-
-MB -> Model Broke
-
-> if you have any problem Contact ....... NO ONE
-
-## Branching Strategy
-
-Why this well, it were hard to maintain a code base forget passing on to other engineers you cant handle very much.
-
-> Note git\git bash should be installed into your machine. if you want to make changes
-
-![alt text](https://miro.medium.com/max/1400/1*9yJY7fyscWFUVRqnx0BM6A.png)
-
-* The Master of the branch is main
-* If you want to add additional features to this project use command
-
-```git
-git flow feature start <Name_the_feature>
+```bash
+# Deploy with CDK
+cd infra
+cdk deploy --context environment=production
 ```
 
-when finished developing the feature please use this command
+## Project Structure
 
-```git
-git flow feature finish <Name_the_feature>
+```
+kyc-api/
+├── src/kyc_api/              # Application code (Clean Architecture)
+│   ├── domain/               # Business logic, entities, validators
+│   ├── application/          # Use cases, ports, DTOs
+│   ├── infrastructure/       # External integrations, adapters
+│   └── app/                  # HTTP handlers (Flask, Lambda)
+├── tests/                    # Test suites
+│   ├── unit/                 # Unit tests
+│   ├── integration/          # Integration tests
+│   └── property/             # Property-based tests
+├── training/                 # ML training code
+│   ├── datasets/             # Training datasets
+│   ├── models/               # Trained model weights
+│   └── scripts/              # Training scripts
+├── infra/                    # CDK infrastructure
+├── docker/                   # Docker configurations
+├── openapi/                  # OpenAPI specification
+└── .github/workflows/        # CI/CD pipelines
 ```
 
-Once develop has acquired enough features for a release (or a predetermined release date is approaching), you _'fork'_ a
-release branch off of develop.
+## Architecture
 
-#### why release? well...
+The project follows Clean/Hexagonal Architecture with strict layer separation:
 
-No new features can be added after this point — only bug fixes, documentation generation, and other release-oriented
-tasks should go in this branch.
-
-```git
-git flow release start <tag>
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        APP LAYER                             │
+│  Flask Blueprints │ Lambda Handler │ Health Endpoints        │
+└─────────────────────────────────────────────────────────────┘
+                              │
+┌─────────────────────────────────────────────────────────────┐
+│                    APPLICATION LAYER                         │
+│  Use Cases │ Services │ DTOs │ Ports (Interfaces)           │
+└─────────────────────────────────────────────────────────────┘
+                              │
+┌─────────────────────────────────────────────────────────────┐
+│                      DOMAIN LAYER                            │
+│  Entities │ Value Objects │ Domain Services │ Validators     │
+└─────────────────────────────────────────────────────────────┘
+                              ▲
+┌─────────────────────────────────────────────────────────────┐
+│                   INFRASTRUCTURE LAYER                       │
+│  ML Models │ External Services │ Config │ Logging │ Metrics  │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-> To finish a release branch, use the following methods:
+## API Documentation
 
-```git
-git flow release finish <tag>
+See [OpenAPI Specification](./openapi/kyc-api.yaml) for complete API documentation.
+
+### Key Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/health` | GET | Liveness check |
+| `/ready` | GET | Readiness check |
+| `/aadhaarfrontextract` | POST | Extract Aadhaar front data |
+| `/aadhaarbackextract` | POST | Extract Aadhaar back data |
+| `/aadhaarmasking` | POST | Mask Aadhaar number |
+| `/panextract` | POST | Extract PAN card data |
+| `/aadhaarfacematch` | POST | Face matching |
+| `/getLogs` | GET | Download logs |
+
+## Configuration
+
+Configuration is managed via environment variables with secure defaults:
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `ENVIRONMENT` | Deployment environment | `development` |
+| `LOG_LEVEL` | Logging level | `INFO` |
+| `WORKERS` | Gunicorn workers | `2` |
+| `THREADS` | Threads per worker | `6` |
+| `REQUEST_TIMEOUT` | Request timeout (seconds) | `60` |
+| `RATE_LIMIT_RPM` | Rate limit (requests/minute) | `60` |
+| `MAX_IMAGE_SIZE_MB` | Max image size | `10` |
+
+## Development
+
+### Running Tests
+
+```bash
+# All tests
+poetry run pytest
+
+# Unit tests only
+poetry run pytest tests/unit -v
+
+# With coverage
+poetry run pytest --cov=src/kyc_api --cov-report=html
 ```
 
-> ### There include other features
+### Code Quality
 
-like **Hotfix**, what you say????
+```bash
+# Linting
+poetry run ruff check src/ tests/
 
-Well “hotfix” branches are used to quickly patch production releases.
+# Formatting
+poetry run black src/ tests/
 
-```git
-git flow hotfix start hotfix_branch
+# Type checking
+poetry run mypy src/
+
+# Import boundary checking
+poetry run lint-imports
 ```
 
-and there is **support** ,**BugFix**
-honestly I don't have any patience to write anymore do your own research
+### Pre-commit Hooks
 
-## Support
+```bash
+# Install hooks
+poetry run pre-commit install
 
-Pull requests are welcome. For major changes, please open an issue first
-to discuss what you would like to change.
+# Run manually
+poetry run pre-commit run --all-files
+```
 
-Please make sure to update tests as appropriate.
+## License
 
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address,
-etc.
+Proprietary - All rights reserved
 
-## Roadmap
+## Authors
 
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started.
-Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps
-explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce
-the likelihood that the changes inadvertently break something. Having instructions for running tests is especially
-helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Reference
-
-Official Website
-
-- [Flask](https://flask.palletsprojects.com/)
-- [Gunicorn](http://gunicorn.org/)
-- [Python](https://www.python.org/)
-- [Docker](https://docs.docker.com/)
-
-Tutorial
-
-- [Python](https://docs.python.org/3/tutorial/)
-
-## Authors and acknowledgment
-
-- Sujeet(_**"Me"**_)
-
-## Project status
-
-Current bugs list
-
-    -  image pre-porcessor is not working properly
-    -  acurate name is not picked properly from pan and aadhaar ocr
+- Sujeet Kumar

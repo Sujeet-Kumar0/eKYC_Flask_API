@@ -1,0 +1,4 @@
+# file: /Users/sujeeiku/Development/eKYC_Flask_API/src/kyc_api/infrastructure/logging/logcat_formatter.py
+# hypothesis_version: 6.151.4
+
+['%Y-%m-%d %H:%M:%S.%f', '.', '.py', '/', '?', 'C', 'CRITICAL', 'D', 'DEBUG', 'E', 'ERROR', 'I', 'INFO', 'W', 'WARNING', 'extra', 'kyc_api/', 'src/', '…']

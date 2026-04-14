@@ -1,0 +1,4 @@
+# file: /Users/sujeeiku/Development/eKYC_Flask_API/src/kyc_api/infrastructure/logging/file_logging.py
+# hypothesis_version: 6.151.4
+
+['*.log*', '.zip', 'FileLoggingService', 'SIGHUP', 'Settings', '_file_handler', '_queue_listener', 'app.log', 'logs', 'midnight', 'utf-8', 'zip']

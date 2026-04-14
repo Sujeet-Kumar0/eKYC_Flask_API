@@ -1,0 +1,530 @@
+openapi: 3.0.3
+info:
+  title: KYC API
+  description: |
+    KYC (Know Your Customer) API for document verification and face matching.
+    
+    Provides endpoints for:
+    - Aadhaar card OCR (front and back)
+    - Aadhaar number masking
+    - PAN card OCR
+    - Face matching between documents and selfies
+    
+    All image inputs can be provided as:
+    - Base64 encoded image data
+    - URL to an image
+  version: 2.0.0
+  contact:
+    name: KYC API Support
+  license:
+    name: Proprietary
+
+servers:
+  - url: http://localhost:5000
+    description: Local development server
+  - url: https://api.example.com
+    description: Production server
+
+tags:
+  - name: Health
+    description: Health check and maintenance endpoints
+  - name: Aadhaar
+    description: Aadhaar card processing endpoints
+  - name: PAN
+    description: PAN card processing endpoints
+  - name: Face Match
+    description: Face matching endpoints
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Liveness check
+      description: Simple check that the service is running
+      operationId: checkLiveness
+      responses:
+        '200':
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LivenessResponse'
+
+  /ready:
+    get:
+      tags:
+        - Health
+      summary: Readiness check
+      description: Full check of all service components
+      operationId: checkReadiness
+      responses:
+        '200':
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessResponse'
+        '503':
+          description: Service is not ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessResponse'
+
+  /getLogs:
+    get:
+      tags:
+        - Health
+      summary: Download logs
+      description: Download application logs as ZIP archive
+      operationId: downloadLogs
+      responses:
+        '200':
+          description: Log archive
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '503':
+          description: Log download not available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /aadhaarfrontextract:
+    post:
+      tags:
+        - Aadhaar
+      summary: Extract Aadhaar front data
+      description: Extract data from the front side of an Aadhaar card
+      operationId: extractAadhaarFront
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageRequest'
+      responses:
+        '200':
+          description: Successful extraction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AadhaarFrontResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /aadhaarbackextract:
+    post:
+      tags:
+        - Aadhaar
+      summary: Extract Aadhaar back data
+      description: Extract data from the back side of an Aadhaar card (address)
+      operationId: extractAadhaarBack
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageRequest'
+      responses:
+        '200':
+          description: Successful extraction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AadhaarBackResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+
+  /aadhaarmasking:
+    post:
+      tags:
+        - Aadhaar
+      summary: Mask Aadhaar number
+      description: Mask the Aadhaar number in an image
+      operationId: maskAadhaar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageRequest'
+      responses:
+        '200':
+          description: Successful masking
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AadhaarMaskingResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /panextract:
+    post:
+      tags:
+        - PAN
+      summary: Extract PAN data
+      description: Extract data from a PAN card
+      operationId: extractPAN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageRequest'
+      responses:
+        '200':
+          description: Successful extraction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PANResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /aadhaarfacematch:
+    post:
+      tags:
+        - Face Match
+      summary: Match faces
+      description: Compare faces from two images (typically Aadhaar and selfie)
+      operationId: matchFaces
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FaceMatchRequest'
+      responses:
+        '200':
+          description: Successful comparison
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FaceMatchResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /manual/aadhaarFaceMatch:
+    post:
+      tags:
+        - Face Match
+      summary: Manual face match with threshold
+      description: Compare faces with custom threshold setting
+      operationId: manualFaceMatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManualFaceMatchRequest'
+      responses:
+        '200':
+          description: Successful comparison
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FaceMatchResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    # Request schemas
+    ImageRequest:
+      type: object
+      required:
+        - image
+      properties:
+        image:
+          type: string
+          description: Base64 encoded image or URL
+          example: "data:image/jpeg;base64,/9j/4AAQSkZJRg..."
+
+    FaceMatchRequest:
+      type: object
+      required:
+        - image1
+        - image2
+      properties:
+        image1:
+          type: string
+          description: First image (source/Aadhaar) - Base64 or URL
+        image2:
+          type: string
+          description: Second image (target/selfie) - Base64 or URL
+
+    ManualFaceMatchRequest:
+      type: object
+      required:
+        - sourceImage
+        - targetImage
+      properties:
+        sourceImage:
+          type: string
+          description: Source image - Base64 or URL
+        targetImage:
+          type: string
+          description: Target image - Base64 or URL
+        threshold:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          default: 0.6
+          description: Match threshold (0-1)
+
+
+    # Response schemas
+    LivenessResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [alive]
+        timestamp:
+          type: string
+          format: date-time
+
+    ReadinessResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, unhealthy, degraded]
+        timestamp:
+          type: string
+          format: date-time
+        version:
+          type: string
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComponentHealth'
+
+    ComponentHealth:
+      type: object
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+          enum: [healthy, unhealthy, degraded]
+        message:
+          type: string
+        latency_ms:
+          type: number
+          format: float
+
+    AadhaarFrontResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          description: 0 for success, -1 for failure
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/AadhaarFrontData'
+
+    AadhaarFrontData:
+      type: object
+      properties:
+        aadhaar_number:
+          type: string
+          description: Masked Aadhaar number (XXXX XXXX 1234)
+        name:
+          type: string
+        date_of_birth:
+          type: string
+        gender:
+          type: string
+          enum: [Male, Female, Other]
+        confidence:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+
+    AadhaarBackResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/AadhaarBackData'
+
+    AadhaarBackData:
+      type: object
+      properties:
+        address:
+          $ref: '#/components/schemas/Address'
+        confidence:
+          type: number
+          format: float
+
+    Address:
+      type: object
+      properties:
+        full_address:
+          type: string
+        house_number:
+          type: string
+        street:
+          type: string
+        landmark:
+          type: string
+        locality:
+          type: string
+        district:
+          type: string
+        state:
+          type: string
+        pincode:
+          type: string
+          pattern: '^\d{6}$'
+
+    AadhaarMaskingResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            masked_image:
+              type: string
+              description: Base64 encoded masked image
+
+    PANResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PANData'
+
+    PANData:
+      type: object
+      properties:
+        pan_number:
+          type: string
+          pattern: '^[A-Z]{5}[0-9]{4}[A-Z]$'
+        name:
+          type: string
+        father_name:
+          type: string
+        date_of_birth:
+          type: string
+        confidence:
+          type: number
+          format: float
+
+    FaceMatchResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/FaceMatchData'
+
+    FaceMatchData:
+      type: object
+      properties:
+        is_match:
+          type: boolean
+        confidence:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        threshold:
+          type: number
+          format: float
+
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: -1
+        message:
+          type: string
+        error_code:
+          type: string
+        details:
+          type: object
+          additionalProperties: true

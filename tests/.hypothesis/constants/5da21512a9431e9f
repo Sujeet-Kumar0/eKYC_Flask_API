@@ -1,0 +1,4 @@
+# file: /Users/sujeeiku/Development/eKYC_Flask_API/src/kyc_api/infrastructure/errors/__init__.py
+# hypothesis_version: 6.151.4
+
+[400, 401, 403, 413, 429, 500, 503, 504, 'AppError', 'ClientError', 'E001', 'E002', 'E003', 'E004', 'E005', 'E006', 'E007', 'E008', 'E010', 'E011', 'E012', 'E100', 'E101', 'E102', 'E103', 'E104', 'E105', 'E106', 'E199', 'E200', 'E201', 'E202', 'E203', 'E300', 'E301', 'E302', 'E999', 'ErrorCategory', 'ErrorCode', 'ErrorHandler', 'ServerError', 'TransientError', 'cause_message', 'cause_type', 'client_error', 'details', 'errorCode', 'error_category', 'error_code', 'error_context', 'error_message', 'error_type', 'field', 'get_error_handler', 'handle_error', 'http_status', 'internal_message', 'invalid_image_error', 'key', 'message', 'password', 'requestId', 'secret', 'server_error', 'service', 'status', 'token', 'transient_error', 'validation_error']

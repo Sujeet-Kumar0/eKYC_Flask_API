@@ -1,0 +1,36 @@
+wing: ekyc_flask_api
+rooms:
+- name: data_models
+  description: Files from data_models/
+- name: documentation
+  description: Files from Documentation/
+- name: configuration
+  description: Files from infra/
+- name: docker
+  description: Files from docker/
+- name: app
+  description: Files from app/
+- name: weights
+  description: Files from weights/
+- name: training
+  description: Files from training/
+- name: testing
+  description: Files from tests/
+- name: scripts
+  description: Files from utils/
+- name: backend
+  description: Files from models/
+- name: gen
+  description: Files from gen/
+- name: openapi
+  description: Files from openapi/
+- name: logs
+  description: Files from logs/
+- name: openapi_models
+  description: Files from openapi_models/
+- name: src
+  description: Files from src/
+- name: planning
+  description: Files from specs/
+- name: general
+  description: Files that don't fit other rooms

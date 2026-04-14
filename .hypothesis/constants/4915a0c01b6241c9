@@ -1,0 +1,4 @@
+# file: /Users/sujeeiku/Development/eKYC_Flask_API/src/kyc_api/domain/value_objects/pan_number.py
+# hypothesis_version: 6.151.4
+
+['A', 'B', 'C', 'Company', 'F', 'Firm', 'G', 'Government', 'H', 'Individual/Person', 'J', 'K', 'Krishi (Agriculture)', 'L', 'Local Authority', 'P', 'PANNumber', 'T', 'Trust', 'Unknown', 'value']

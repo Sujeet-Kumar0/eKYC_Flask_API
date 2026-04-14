@@ -1,0 +1,4 @@
+# file: /Users/sujeeiku/Development/eKYC_Flask_API/src/kyc_api/domain/value_objects/aadhaar_number.py
+# hypothesis_version: 6.151.4
+
+['0', '1', 'AadhaarNumber', '\\s+', '^[0-9]{12}$', 'value']

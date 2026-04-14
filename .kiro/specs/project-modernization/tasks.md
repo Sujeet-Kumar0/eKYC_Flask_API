@@ -1,0 +1,434 @@
+# Implementation Plan: Project Modernization
+
+## Overview
+
+This implementation plan transforms the KYC-API from a monolithic Flask application into a well-structured, production-ready system following Clean Architecture principles. Tasks are organized to build incrementally, with each phase validating core functionality before proceeding.
+
+## Tasks
+
+- [x] 1. Initialize Poetry and Project Structure
+  - [x] 1.1 Create `pyproject.toml` with Poetry configuration
+    - Define project metadata, Python version (3.10+)
+    - Add all dependencies from requirements.txt with updated versions
+    - Configure build system, scripts, and dev dependencies
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.6_
+  - [x] 1.2 Create new directory structure for Clean Architecture
+    - Create `src/kyc_api/` with domain, application, infrastructure, app layers
+    - Create `tests/` with unit, integration, property subdirectories
+    - Create `infra/`, `training/`, `docker/`, `openapi/` directories
+    - _Requirements: 4.1_
+  - [x] 1.3 Configure development tools
+    - Add ruff for linting, mypy for type checking, black for formatting
+    - Create `pyproject.toml` sections for tool configuration
+    - Create `.pre-commit-config.yaml` for git hooks
+    - _Requirements: 2.1, 2.2, 9.4_
+
+- [x] 2. Implement Domain Layer
+  - [x] 2.1 Create domain entities and value objects
+    - Implement `AadhaarNumber` value object with Verhoeff validation
+    - Implement `PANNumber` value object with regex validation
+    - Implement `Address` value object with pincode validation
+    - Implement `AadhaarFrontEntity`, `AadhaarBackEntity`, `PANEntity`
+    - _Requirements: 4.1, 9.5_
+  - [ ]* 2.2 Write property tests for domain validators
+    - **Property: Aadhaar Verhoeff checksum validation**
+    - **Validates: Requirements 9.1**
+  - [x] 2.3 Create domain services
+    - Implement `DocumentValidationService` for cross-field validation
+    - _Requirements: 4.1_
+
+- [x] 3. Implement Application Layer - Ports and DTOs
+  - [x] 3.1 Define port interfaces
+    - Create `OCRPort` interface for text extraction
+    - Create `ObjectDetectionPort` interface for YOLO
+    - Create `ClassificationPort` interface for document classification
+    - Create `SegmentationPort` interface for document segmentation
+    - Create `FaceMatchingPort` interface for face comparison
+    - Create `AddressLookupPort` interface for pincode lookup
+    - _Requirements: 4.1, 4.2, 5.4_
+  - [x] 3.2 Create DTOs for request/response
+    - Create request DTOs for each endpoint
+    - Create response DTOs matching OpenAPI schema
+    - _Requirements: 9.5, 17.1, 17.2, 17.3_
+
+- [x] 4. Implement Infrastructure Layer - Configuration
+  - [x] 4.1 Create centralized configuration system
+    - Implement `Settings` class with Pydantic BaseSettings
+    - Add environment-based overrides (development, staging, production)
+    - Add AWS Secrets Manager integration
+    - _Requirements: 12.1, 12.2, 12.3, 12.4_
+  - [ ]* 4.2 Write property tests for configuration
+    - **Property 10: Configuration Default Fallback**
+    - **Property 11: Configuration Validation at Startup**
+    - **Validates: Requirements 12.4, 12.5**
+  - [x] 4.3 Implement secrets masking
+    - Create utility to mask sensitive values in logs
+    - _Requirements: 12.6_
+  - [ ]* 4.4 Write property test for secrets masking
+    - **Property 12: Secrets Masking in Logs**
+    - **Validates: Requirements 12.6**
+
+- [x] 5. Implement Infrastructure Layer - Logging
+  - [x] 5.1 Create structured logging system
+    - Implement `StructuredFormatter` with JSON output
+    - Implement context variables for request-id, client-id, correlation-id
+    - Implement `get_logger()` factory function
+    - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8_
+  - [x] 5.2 Create crash-safe file logging service
+    - Implement `CrashSafeFileHandler` with immediate flush for critical levels
+    - Implement `FileLoggingService` singleton with TimedRotatingFileHandler
+    - Configure daily rotation with configurable retention (default 30 days)
+    - Implement async logging via QueueHandler/QueueListener
+    - _Requirements: 6.9, 6.10, 6.12, 6.13, 6.16_
+  - [x] 5.3 Implement graceful shutdown handling
+    - Register signal handlers for SIGTERM, SIGINT
+    - Implement `shutdown()` method to flush and close handlers
+    - Register atexit handler as fallback
+    - _Requirements: 6.14, 6.15_
+  - [x] 5.4 Create logs download functionality
+    - Implement `download_logs_as_zip()` method in FileLoggingService
+    - Create `/getLogs` endpoint in maintenance blueprint
+    - Ensure logs are flushed before creating ZIP archive
+    - _Requirements: 6.11_
+  - [ ]* 5.5 Write property tests for logging
+    - **Property 3: Structured Log Completeness**
+    - **Property 4: Correlation ID Propagation**
+    - **Property 4a: Log Persistence on Termination**
+    - **Property 4b: Critical Log Immediate Persistence**
+    - **Validates: Requirements 6.1-6.8, 6.13-6.16**
+
+- [x] 6. Implement Infrastructure Layer - Error Handling
+  - [x] 6.1 Create error taxonomy and base classes
+    - Implement `ErrorCode` enum with all error codes
+    - Implement `ErrorCategory` enum (client, server, transient)
+    - Implement `AppError` base exception class
+    - Implement specific error classes for each category
+    - _Requirements: 8.1, 8.6_
+  - [x] 6.2 Create centralized error handler
+    - Implement `ErrorHandler` class with fault isolation
+    - Implement error-to-response conversion with sanitization
+    - _Requirements: 8.2, 8.3, 8.4, 8.5_
+  - [ ]* 6.3 Write property tests for error handling
+    - **Property 5: Error Response Sanitization**
+    - **Property 6: Error Internal Logging**
+    - **Property 7: Error Response Schema Conformance**
+    - **Validates: Requirements 8.2, 8.3, 8.4, 8.5, 14.4**
+
+- [x] 7. Checkpoint - Core Infrastructure
+  - Ensure all tests pass, ask the user if questions arise.
+  - Verify Poetry install works correctly
+  - Verify linting and type checking pass
+
+- [x] 8. Implement Infrastructure Layer - Singleton Services
+  - [x] 8.1 Create ModelRegistry singleton
+    - Implement thread-safe singleton pattern
+    - Implement model loading at initialization
+    - Implement `is_ready()` check method
+    - _Requirements: 3.9, 5.5, 19.1_
+  - [x] 8.2 Create TextExtractorService singleton
+    - Implement thread-safe singleton with ThreadPoolExecutor
+    - Implement async text extraction method
+    - Implement shutdown cleanup
+    - _Requirements: 5.1, 5.3_
+  - [x] 8.3 Create AddressLookupService singleton
+    - Implement thread-safe singleton with ThreadPoolExecutor
+    - Implement async pincode lookup method
+    - _Requirements: 5.2, 5.3_
+  - [ ]* 8.4 Write property tests for singletons
+    - **Property 1: Singleton Instance Identity**
+    - **Validates: Requirements 5.1, 5.2, 5.3, 5.5**
+
+- [x] 9. Implement Infrastructure Layer - ML Adapters
+  - [x] 9.1 Create YOLO detection adapter
+    - Implement `YOLODetector` class implementing `ObjectDetectionPort`
+    - Wrap YOLO model inference with error handling
+    - _Requirements: 4.7_
+  - [x] 9.2 Create classification adapter
+    - Implement `ClassificationAdapter` implementing `ClassificationPort`
+    - _Requirements: 4.7_
+  - [x] 9.3 Create segmentation adapter
+    - Implement `SegmentationAdapter` implementing `SegmentationPort`
+    - _Requirements: 4.7_
+
+- [x] 10. Implement Infrastructure Layer - External Service Adapters
+  - [x] 10.1 Create GCP Vision OCR adapter
+    - Implement `GCPVisionAdapter` implementing `OCRPort`
+    - Add error handling and timeout configuration
+    - _Requirements: 4.7_
+  - [x] 10.2 Create DeepFace adapter
+    - Implement `DeepFaceAdapter` implementing `FaceMatchingPort`
+    - _Requirements: 4.7_
+  - [x] 10.3 Create AWS Rekognition adapter
+    - Implement `AWSRekognitionAdapter` implementing `FaceMatchingPort`
+    - _Requirements: 4.7_
+  - [x] 10.4 Create address lookup adapter
+    - Implement `AddressLookupAdapter` implementing `AddressLookupPort`
+    - Remove hardcoded IP, use configuration
+    - _Requirements: 4.7, 15.3_
+
+- [x] 11. Implement Infrastructure Layer - Metrics
+  - [x] 11.1 Create metrics emitter
+    - Implement `MetricsEmitter` class
+    - Add latency, memory, request count metrics
+    - Add model inference time tracking
+    - _Requirements: 7.1, 7.2, 7.3, 7.4, 10.5_
+  - [ ]* 11.2 Write property tests for metrics
+    - **Property 22: Metrics Emission Completeness**
+    - **Property 23: Model Inference Time Separation**
+    - **Validates: Requirements 7.1-7.4, 10.5**
+
+- [x] 12. Checkpoint - Infrastructure Layer Complete
+  - Ensure all tests pass, ask the user if questions arise.
+  - Verify singleton services initialize correctly
+  - Verify adapters can be instantiated
+
+- [x] 13. Implement Application Layer - Use Cases
+  - [x] 13.1 Create Aadhaar front extraction use case
+    - Implement `ExtractAadhaarFrontUseCase` class
+    - Orchestrate classification, segmentation, detection, OCR
+    - _Requirements: 4.1, 4.2_
+  - [x] 13.2 Create Aadhaar back extraction use case
+    - Implement `ExtractAadhaarBackUseCase` class
+    - Include address parsing logic
+    - _Requirements: 4.1, 4.2_
+  - [x] 13.3 Create PAN extraction use case
+    - Implement `ExtractPANUseCase` class
+    - _Requirements: 4.1, 4.2_
+  - [x] 13.4 Create face matching use case
+    - Implement `MatchFacesUseCase` class
+    - Include fallback logic (DeepFace → AWS)
+    - _Requirements: 4.1, 4.2_
+  - [x] 13.5 Create Aadhaar masking use case
+    - Implement `MaskAadhaarUseCase` class
+    - _Requirements: 4.1, 4.2_
+
+- [x] 14. Implement App Layer - Middleware
+  - [x] 14.1 Create request context middleware
+    - Generate and propagate request-id, correlation-id
+    - Extract client-id from headers
+    - _Requirements: 6.1, 6.2, 6.3, 6.7_
+  - [x] 14.2 Create schema validation middleware
+    - Validate incoming requests against OpenAPI schemas
+    - Return descriptive validation errors
+    - _Requirements: 9.1, 9.3_
+  - [ ]* 14.3 Write property tests for schema validation
+    - **Property 8: Request Schema Validation**
+    - **Property 9: Response Schema Conformance**
+    - **Validates: Requirements 9.1, 9.2, 9.3**
+  - [x] 14.4 Create error handling middleware
+    - Integrate centralized error handler
+    - _Requirements: 8.2, 8.3, 8.4, 8.5_
+  - [x] 14.5 Create rate limiting middleware
+    - Implement token bucket or sliding window rate limiter
+    - _Requirements: 14.6_
+  - [ ]* 14.6 Write property test for rate limiting
+    - **Property 14: Rate Limiting Enforcement**
+    - **Validates: Requirements 14.6**
+
+- [x] 15. Implement App Layer - Flask Blueprints
+  - [x] 15.1 Create health check and maintenance blueprint
+    - Implement `/health` liveness endpoint
+    - Implement `/ready` readiness endpoint
+    - Implement `/getLogs` logs download endpoint
+    - _Requirements: 6.11, 19.6, 19.7_
+  - [ ]* 15.2 Write property tests for health checks
+    - **Property 19: Readiness Check Accuracy**
+    - **Validates: Requirements 19.8, 19.9**
+  - [x] 15.3 Create Aadhaar OCR blueprint
+    - Implement `/aadhaarfrontextract` endpoint
+    - Implement `/aadhaarbackextract` endpoint
+    - Implement `/aadhaarmasking` endpoint
+    - Wire to use cases
+    - _Requirements: 4.6_
+  - [x] 15.4 Create PAN OCR blueprint
+    - Implement `/panextract` endpoint
+    - Wire to use case
+    - _Requirements: 4.6_
+  - [x] 15.5 Create face matching blueprint
+    - Implement `/aadhaarfacematch` endpoint
+    - Implement `/kotakAadhaarFaceMatch` endpoint
+    - Implement `/manual/aadhaarFaceMatch` endpoint
+    - Wire to use case
+    - _Requirements: 4.6_
+  - [x] 15.6 Create Flask app factory
+    - Implement `create_app()` function
+    - Register all blueprints and middleware
+    - Initialize singleton services
+    - _Requirements: 4.6_
+
+- [x] 16. Implement Startup Validation
+  - [x] 16.1 Create startup validator
+    - Implement `StartupValidator` class
+    - Validate ML models loaded
+    - Validate singleton services initialized
+    - Validate configuration
+    - Validate external service connectivity
+    - _Requirements: 19.1, 19.2, 19.3, 19.4_
+  - [x] 16.2 Implement fail-fast behavior
+    - Exit with descriptive error on validation failure
+    - _Requirements: 19.5_
+  - [ ]* 16.3 Write property tests for startup validation
+    - **Property 17: Startup Validation Completeness**
+    - **Property 18: Startup Fail-Fast Behavior**
+    - **Validates: Requirements 19.1-19.5**
+  - [x] 16.4 Add startup metrics logging
+    - Log startup time and memory usage
+    - _Requirements: 19.10, 19.11_
+
+- [x] 17. Checkpoint - Application Complete
+  - Ensure all tests pass, ask the user if questions arise.
+  - Verify Flask app starts successfully
+  - Verify all endpoints respond correctly
+
+- [x] 18. Implement Memory Management
+  - [x] 18.1 Create resource cleanup utilities
+    - Implement context managers for image processing
+    - Implement tensor cleanup after inference
+    - Implement CUDA cache clearing
+    - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5_
+  - [x] 18.2 Add memory tracking
+    - Track memory before/after requests
+    - Log memory usage per request
+    - _Requirements: 18.6_
+  - [ ]* 18.3 Write property tests for memory management
+    - **Property 15: Memory Cleanup After Request**
+    - **Property 16: Memory Usage Logging**
+    - **Validates: Requirements 3.8, 18.1-18.6**
+
+- [x] 19. Implement Input Validation and Security
+  - [x] 19.1 Create input sanitization utilities
+    - Implement image validation (format, size limits)
+    - Implement string sanitization
+    - _Requirements: 14.2_
+  - [ ]* 19.2 Write property tests for input sanitization
+    - **Property 13: Input Sanitization**
+    - **Validates: Requirements 14.2**
+
+- [x] 20. Create OpenAPI Specification
+  - [x] 20.1 Write OpenAPI spec file
+    - Define all endpoints with request/response schemas
+    - Include error response schemas
+    - _Requirements: 17.1, 17.2, 17.3, 17.8_
+  - [x] 20.2 Configure code generation
+    - Add datamodel-codegen to dev dependencies
+    - Create generation script
+    - _Requirements: 17.4, 17.5, 17.6, 17.7_
+
+- [x] 21. Implement Import Boundary Enforcement
+  - [x] 21.1 Create import linting rules
+    - Configure import-linter or custom rules
+    - Define layer boundaries
+    - _Requirements: 4.2, 4.3_
+  - [ ]* 21.2 Write property test for import boundaries
+    - **Property 2: Import Boundary Enforcement**
+    - **Validates: Requirements 4.2, 4.3, 4.6, 4.7**
+
+- [x] 22. Checkpoint - Core Features Complete
+  - Ensure all tests pass, ask the user if questions arise.
+  - Run full test suite including property tests
+  - Verify import boundaries are enforced
+
+- [x] 23. Implement CI/CD Pipeline
+  - [x] 23.1 Create GitHub Actions workflow
+    - Add linting, type checking, formatting checks
+    - Add unit test execution
+    - Add property test execution with hypothesis
+    - Add coverage reporting
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 11.6_
+  - [x] 23.2 Add profiling gates
+    - Add memory profiling step
+    - Add latency baseline checks
+    - _Requirements: 2.7, 2.8, 10.3, 10.4_
+  - [ ]* 23.3 Write property tests for performance thresholds
+    - **Property 20: Latency Threshold Compliance**
+    - **Property 21: Memory Threshold Compliance**
+    - **Validates: Requirements 2.7, 2.8**
+  - [x] 23.4 Add security scanning
+    - Add dependency vulnerability scanning (safety, pip-audit)
+    - _Requirements: 14.1_
+
+- [x] 24. Implement Docker Deployment
+  - [x] 24.1 Create optimized Dockerfile
+    - Multi-stage build for smaller image
+    - Proper layer caching
+    - Non-root user
+    - _Requirements: 3.2_
+  - [x] 24.2 Create docker-compose.yml
+    - Define service configuration
+    - Add environment variables
+    - _Requirements: 3.2_
+
+- [x] 25. Implement AWS Lambda Deployment
+  - [x] 25.1 Create Lambda handler
+    - Implement handler using Mangum
+    - Configure for container reuse
+    - _Requirements: 3.1, 3.10_
+  - [x] 25.2 Create CDK infrastructure stack
+    - Define Lambda function with Docker image
+    - Configure API Gateway
+    - Set memory and timeout
+    - _Requirements: 3.1_
+  - [x] 25.3 Create Lambda-specific Dockerfile
+    - Optimize for Lambda container
+    - _Requirements: 3.1_
+
+- [x] 26. Create Training Code Structure
+  - [x] 26.1 Set up training directory
+    - Create `training/` directory structure
+    - Add placeholder for datasets, models, scripts
+    - _Requirements: 13.1, 13.5_
+  - [x] 26.2 Document model versioning strategy
+    - Define model versioning scheme
+    - Document model initialization strategy
+    - _Requirements: 13.2, 13.3, 13.4_
+
+- [x] 27. Update Documentation
+  - [x] 27.1 Update README.md
+    - Update project structure section
+    - Add Poetry setup instructions
+    - Add development workflow
+    - _Requirements: 16.1, 16.2, 16.6_
+  - [x] 27.2 Update architecture documentation
+    - Update LLD.md with new architecture
+    - Document layer responsibilities
+    - _Requirements: 16.1_
+  - [x] 27.3 Create deployment documentation
+    - Document local, Docker, Lambda deployment
+    - Document CI/CD pipeline
+    - _Requirements: 16.3, 16.4_
+  - [x] 27.4 Create API documentation
+    - Generate from OpenAPI spec
+    - _Requirements: 16.5_
+  - [x] 27.5 Document performance baselines
+    - Record baseline latency and memory metrics
+    - _Requirements: 10.1, 10.2, 10.6_
+
+- [x] 28. Code Cleanup
+  - [x] 28.1 Remove old code structure
+    - Remove old `app/`, `controllers/`, `models/`, `data_models/` directories
+    - Remove old `utils/` directory
+    - _Requirements: 15.1, 15.6_
+  - [x] 28.2 Remove duplicate code
+    - Consolidate `is_valid_aadhaar` into domain validator
+    - _Requirements: 15.2_
+  - [x] 28.3 Remove hardcoded values
+    - Replace hardcoded IP addresses with configuration
+    - _Requirements: 15.3_
+  - [x] 28.4 Remove commented code
+    - Clean up commented-out code blocks
+    - _Requirements: 15.6_
+
+- [x] 29. Final Checkpoint
+  - Ensure all tests pass, ask the user if questions arise.
+  - Run full CI pipeline locally
+  - Verify Docker build succeeds
+  - Verify CDK synth succeeds
+  - Verify all documentation is complete
+
+## Notes
+
+- Tasks marked with `*` are optional property-based tests that can be skipped for faster MVP
+- Each task references specific requirements for traceability
+- Checkpoints ensure incremental validation
+- Property tests validate universal correctness properties
+- Unit tests validate specific examples and edge cases

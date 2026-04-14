@@ -1,0 +1,221 @@
+[tool.poetry]
+name = "kyc-api"
+version = "2.0.0"
+description = "KYC API - AI/ML backend for document OCR and face matching"
+authors = ["KYC Team"]
+readme = "README.md"
+license = "Proprietary"
+packages = [{include = "kyc_api", from = "src"}]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+# Web Framework
+flask = {version = "^3.1.2", extras = ["async"]}
+flask-cors = "^6.0.0"
+gunicorn = "^23.0.0"
+mangum = "^0.19.0"  # Lambda adapter
+
+# ML/AI
+deepface = "^0.0.93"
+ultralytics = "^8.3.250"
+torch = "^2.5.0"
+mediapipe = "^0.10.21"
+
+# Image Processing
+pillow = "^11.2.0"
+numpy = "^2.2.0"
+imutils = "^0.5.4"
+
+# Cloud Services
+boto3 = "^1.38.0"
+google-cloud-vision = "^3.10.0"
+google-cloud-secret-manager = "^2.22.0"
+
+# Utilities
+requests = "^2.32.0"
+pydantic = "^2.11.0"
+pydantic-settings = "^2.8.0"
+
+# Logging & Metrics
+psutil = "^6.1.0"
+
+[tool.poetry.group.dev.dependencies]
+# Testing
+pytest = "^8.4.0"
+pytest-cov = "^6.1.0"
+pytest-asyncio = "^0.25.0"
+hypothesis = "^6.130.0"
+
+# Linting & Formatting
+ruff = "^0.14.0"
+black = "^25.1.0"
+mypy = "^1.18.0"
+
+# Security Scanning
+bandit = "^1.8.0"
+safety = "^3.3.0"
+pip-audit = "^2.8.0"
+
+# Type Stubs
+types-requests = "^2.32.0"
+types-pillow = "^10.2.0"
+boto3-stubs = {version = "^1.38.0", extras = ["essential"]}
+
+# Code Generation
+datamodel-code-generator = "^0.28.0"
+
+# Pre-commit
+pre-commit = "^4.1.0"
+
+# Import Linting
+import-linter = "^2.2"
+
+[tool.poetry.group.infra.dependencies]
+aws-cdk-lib = "^2.180.0"
+constructs = "^10.4.0"
+
+[tool.poetry.scripts]
+validate-deps = "scripts.validate_dependencies:main"
+
+# Note: OpenAPI Generator is run via shell script (scripts/generate_openapi.sh)
+# because it requires Java/Docker and is not a Python package.
+# Usage: ./scripts/generate_openapi.sh [--docker] [-g generator] [-o output]
+
+[build-system]
+requires = ["poetry-core>=1.9.0"]
+build-backend = "poetry.core.masonry.api"
+
+# ============================================================================
+# Tool Configuration
+# ============================================================================
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # Pyflakes
+    "I",      # isort
+    "B",      # flake8-bugbear
+    "C4",     # flake8-comprehensions
+    "UP",     # pyupgrade
+    "ARG",    # flake8-unused-arguments
+    "SIM",    # flake8-simplify
+]
+ignore = [
+    "E501",   # line too long (handled by black)
+    "B008",   # do not perform function calls in argument defaults
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["kyc_api"]
+section-order = ["future", "standard-library", "third-party", "first-party", "local-folder"]
+
+[tool.black]
+target-version = ["py312"]
+line-length = 100
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+follow_imports = "silent"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+    "ultralytics.*",
+    "deepface.*",
+    "mediapipe.*",
+    "cv2.*",
+    "google.cloud.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "property: Property-based tests",
+    "slow: Slow running tests",
+]
+
+[tool.coverage.run]
+source = ["src/kyc_api"]
+branch = true
+omit = [
+    "*/tests/*",
+    "*/__init__.py",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+]
+fail_under = 80
+
+[tool.importlinter]
+root_package = "kyc_api"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Domain layer has no dependencies on other layers"
+type = "independence"
+modules = ["kyc_api.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Clean Architecture layer dependencies"
+type = "layers"
+layers = [
+    "kyc_api.app",
+    "kyc_api.infrastructure",
+    "kyc_api.application",
+    "kyc_api.domain",
+]
+containers = ["kyc_api"]
+
+[[tool.importlinter.contracts]]
+name = "Application layer only depends on domain"
+type = "forbidden"
+source_modules = ["kyc_api.application"]
+forbidden_modules = [
+    "kyc_api.infrastructure",
+    "kyc_api.app",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain layer is pure - no external dependencies"
+type = "forbidden"
+source_modules = ["kyc_api.domain"]
+forbidden_modules = [
+    "flask",
+    "boto3",
+    "google.cloud",
+    "ultralytics",
+    "deepface",
+]
